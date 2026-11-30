@@ -139,12 +139,12 @@ struct BannerSlot: View {
     var body: some View {
         if ads.canShowAds {
             GeometryReader { geo in
-                let size = largeAnchoredAdaptiveBanner(width: geo.size.width)
+                let size = currentOrientationAnchoredAdaptiveBanner(width: geo.size.width)
                 BannerContainer(adSize: size)
                     .frame(width: size.size.width, height: size.size.height)
                     .frame(maxWidth: .infinity)
             }
-            .frame(height: largeAnchoredAdaptiveBanner(width: UIScreen.main.bounds.width).size.height)
+            .frame(height: currentOrientationAnchoredAdaptiveBanner(width: UIScreen.main.bounds.width).size.height)
             .background(Color(.secondarySystemBackground))
             .accessibilityLabel("Advertisement")
         }
