@@ -1,0 +1,70 @@
+name: App Store screenshots
+
+# Manual: Actions → App Store screenshots → Run workflow.
+# Captures 6.9" iPhone and 13" iPad screenshots and publishes them as the
+# "app-store-screenshots" release, ready to upload to App Store Connect.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build for simulator
+        run: |
+          set -o pipefail
+          xcodebuild build -project GentleFit.xcodeproj -scheme GentleFit -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tail -3
+      - name: Capture
+        run: |
+          APP=build/Build/Products/Debug-iphonesimulator/GentleFit.app
+          mkdir -p shots
+          find_device() {
+            xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          want=sys.argv[1]
+          d=json.load(sys.stdin)['devices']
+          for k,v in sorted(d.items(), reverse=True):
+              if 'iOS' not in k: continue
+              for x in v:
+                  if x['name'].startswith(want): print(x['udid']); sys.exit(0)
+          " "$1"
+          }
+          for spec in "iphone-6.9|iPhone 16 Pro Max" "ipad-13|iPad Pro 13-inch"; do
+            LABEL=${spec%%|*}; NAME=${spec#*|}
+            UDID=$(find_device "$NAME")
+            echo "$LABEL -> $NAME ($UDID)"
+            [ -z "$UDID" ] && { echo "::warning::No simulator for $NAME"; continue; }
+            xcrun simctl boot "$UDID" || true
+            xcrun simctl bootstatus "$UDID" -b
+            xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiBars 3 --batteryState charged --batteryLevel 100 || true
+            xcrun simctl install "$UDID" "$APP"
+            n=1
+            for scene in gallery game complete mypuzzles coins; do
+              xcrun simctl launch --terminate-running-process "$UDID" com.gentlefit.jigsaw -GFScreenshot "$scene"
+              sleep 14
+              xcrun simctl io "$UDID" screenshot "shots/${LABEL}-${n}-${scene}.png"
+              n=$((n+1))
+            done
+            xcrun simctl shutdown "$UDID" || true
+          done
+          ls -l shots
+          (cd shots && zip -q ../app-store-screenshots.zip *.png)
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete app-store-screenshots --yes --cleanup-tag || true
+          gh release create app-store-screenshots app-store-screenshots.zip shots/*.png \
+            --title "App Store screenshots" --prerelease \
+            --notes "6.9-inch iPhone (1320x2868) and 13-inch iPad (2064x2752) screenshots from ${GITHUB_SHA::7}."

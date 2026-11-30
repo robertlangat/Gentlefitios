@@ -88,13 +88,16 @@ targets:
           - SKAdNetworkIdentifier: 3sh42y64q3.skadnetwork
           - SKAdNetworkIdentifier: c6k4g5qg8m.skadnetwork
           - SKAdNetworkIdentifier: s39g8k73mm.skadnetwork
+          - SKAdNetworkIdentifier: wg4vff78zm.skadnetwork
           - SKAdNetworkIdentifier: 3qy4746246.skadnetwork
+          - SKAdNetworkIdentifier: f38h382jlk.skadnetwork
           - SKAdNetworkIdentifier: hs6bdukanm.skadnetwork
           - SKAdNetworkIdentifier: mlmmfzh3r3.skadnetwork
           - SKAdNetworkIdentifier: v4nxqhlyqp.skadnetwork
           - SKAdNetworkIdentifier: wzmmz9fp6w.skadnetwork
           - SKAdNetworkIdentifier: su67r6k2v3.skadnetwork
           - SKAdNetworkIdentifier: yclnxrl5pm.skadnetwork
+          - SKAdNetworkIdentifier: t38b2kh725.skadnetwork
           - SKAdNetworkIdentifier: 7ug5zh24hu.skadnetwork
           - SKAdNetworkIdentifier: gta9lk7p23.skadnetwork
           - SKAdNetworkIdentifier: vutu7akeur.skadnetwork
@@ -106,18 +109,23 @@ targets:
           - SKAdNetworkIdentifier: 9t245vhmpl.skadnetwork
           - SKAdNetworkIdentifier: a2p9lx4jpn.skadnetwork
           - SKAdNetworkIdentifier: 22mmun2rn5.skadnetwork
+          - SKAdNetworkIdentifier: 44jx6755aq.skadnetwork
+          - SKAdNetworkIdentifier: k674qkevps.skadnetwork
           - SKAdNetworkIdentifier: 4468km3ulz.skadnetwork
           - SKAdNetworkIdentifier: 2u9pt9hc89.skadnetwork
           - SKAdNetworkIdentifier: 8s468mfl3y.skadnetwork
+          - SKAdNetworkIdentifier: klf5c3l5u5.skadnetwork
           - SKAdNetworkIdentifier: ppxm28t8ap.skadnetwork
+          - SKAdNetworkIdentifier: kbmxgpxpgc.skadnetwork
           - SKAdNetworkIdentifier: uw77j35x4d.skadnetwork
-          - SKAdNetworkIdentifier: pwa73g5rt2.skadnetwork
           - SKAdNetworkIdentifier: 578prtvx9j.skadnetwork
           - SKAdNetworkIdentifier: 4dzt52r2t5.skadnetwork
           - SKAdNetworkIdentifier: tl55sbb4fm.skadnetwork
+          - SKAdNetworkIdentifier: c3frkrj4fj.skadnetwork
           - SKAdNetworkIdentifier: e5fvkxwrpn.skadnetwork
           - SKAdNetworkIdentifier: 8c4e2ghe7u.skadnetwork
           - SKAdNetworkIdentifier: 3rd42ekr43.skadnetwork
+          - SKAdNetworkIdentifier: 97r2b46745.skadnetwork
           - SKAdNetworkIdentifier: 3qcr597p9d.skadnetwork
   GentleFitTests:
     type: bundle.unit-test

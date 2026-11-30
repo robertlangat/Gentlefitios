@@ -23,17 +23,18 @@ enum Theme {
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.scenePhase) private var scenePhase
+    @State private var tab = 0
 
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             NavigationStack { GalleryView() }
-                .tabItem { Label("Gallery", systemImage: "photo.on.rectangle") }
+                .tabItem { Label("Gallery", systemImage: "photo.on.rectangle") }.tag(0)
             NavigationStack { MyPuzzlesView() }
-                .tabItem { Label("My Puzzles", systemImage: "puzzlepiece") }
+                .tabItem { Label("My Puzzles", systemImage: "puzzlepiece") }.tag(1)
             NavigationStack { CoinsView() }
-                .tabItem { Label("Coins", systemImage: "star.circle") }
+                .tabItem { Label("Coins", systemImage: "star.circle") }.tag(2)
             NavigationStack { SettingsView() }
-                .tabItem { Label("Settings", systemImage: "gearshape") }
+                .tabItem { Label("Settings", systemImage: "gearshape") }.tag(3)
         }
         .fullScreenCover(item: $model.activeGame) { route in
             GameView(route: route)
@@ -41,6 +42,17 @@ struct RootView: View {
         }
         .task {
             await model.start()
+            if let scene = AppModel.screenshotScene {
+                await model.prepareScreenshot(scene)
+                switch scene {
+                case "coins": tab = 2
+                case "mypuzzles": tab = 1
+                case "game": model.activeGame = GameRoute(puzzleID: "flowers-meadow", pieceCount: 100, mystery: false)
+                case "complete": model.activeGame = GameRoute(puzzleID: "landmarks-windmill", pieceCount: 64, mystery: false)
+                default: tab = 0
+                }
+                return
+            }
             await model.ads.start()
         }
         .onChange(of: scenePhase) { phase in

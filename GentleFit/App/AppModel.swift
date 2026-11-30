@@ -53,6 +53,14 @@ final class AppModel: ObservableObject {
 
     private var started = false
 
+    /// `-GFScreenshot <scene>` launch argument: used by CI to capture App Store
+    /// screenshots (gallery, game, complete, coins). Ads stay off in this mode.
+    static let screenshotScene: String? = {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-GFScreenshot"), i + 1 < args.count else { return nil }
+        return args[i + 1]
+    }()
+
     init() {
         let s = (try? Store(path: Store.defaultPath())) ?? (try! Store(path: ":memory:"))
         store = s
@@ -70,6 +78,27 @@ final class AppModel: ObservableObject {
         try? await catalog.seedBundled()
         reload()
         await refresh()
+    }
+
+    /// Fills the store with a little play history so screenshots look lived-in.
+    func prepareScreenshot(_ scene: String) async {
+        let finished = ["nature-lake", "animals-koi", "art-glass"]
+        for id in finished {
+            if let p = store.puzzle(id) {
+                let g = JigsawGame.newGame(pieceCount: 64, seed: 11)
+                while !g.isComplete { g.hint() }
+                _ = try? store.complete(puzzle: p, game: g, mystery: false, startedAt: 0)
+            }
+        }
+        if let p = store.puzzle("colors-spectrum") {
+            let g = JigsawGame.newGame(pieceCount: 144, seed: 5)
+            for _ in 0..<60 { g.hint() }
+            try? store.saveGame(puzzleID: p.id, pieceCount: 144, mystery: false, state: g.encode(), placed: g.placedCount, startedAt: 0)
+        }
+        store.setFavorite("flowers-bouquet", true)
+        store.deleteSave(puzzleID: "flowers-meadow", pieceCount: 100, mystery: false)
+        store.deleteSave(puzzleID: "landmarks-windmill", pieceCount: 64, mystery: false)
+        reload()
     }
 
     func reload() {

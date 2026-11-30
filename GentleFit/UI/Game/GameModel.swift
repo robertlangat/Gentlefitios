@@ -237,6 +237,14 @@ final class GameViewModel: ObservableObject {
             restored = g
         }
         let g = restored ?? JigsawGame.newGame(pieceCount: route.pieceCount, seed: Int64.random(in: Int64.min...Int64.max))
+        if restored == nil, let scene = AppModel.screenshotScene {
+            // A half-done board with a few pieces resting on the table.
+            let target = scene == "complete" ? g.pieceCount : g.pieceCount * 45 / 100
+            while g.placedCount < target { g.hint() }
+            for (i, id) in g.trayPieces().prefix(scene == "complete" ? 0 : 5).enumerated() {
+                g.drop(id, x: Float(g.cols) + 0.2, y: Float(i) * 1.6 + 0.5)
+            }
+        }
         startedAt = restored != nil ? (save?.startedAt ?? startedAt) : Date().timeIntervalSince1970
         puzzle = p
         game = g
