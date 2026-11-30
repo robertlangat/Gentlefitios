@@ -1,0 +1,75 @@
+name: iOS CI
+
+on:
+  push:
+    branches: [ "**" ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode
+        run: xcodebuild -version
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Resolve packages
+        run: xcodebuild -resolvePackageDependencies -project GentleFit.xcodeproj -scheme GentleFit
+
+      - name: Unit tests (engine, store/coins, catalog) on simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for k,v in sorted(d.items(), reverse=True) if 'iOS' in k for x in v if x['name'].startswith('iPhone')))")
+          echo "Simulator: $UDID"
+          set -o pipefail
+          xcodebuild test -project GentleFit.xcodeproj -scheme GentleFit -destination "id=$UDID" \
+            CODE_SIGNING_ALLOWED=NO -resultBundlePath TestResults.xcresult 2>&1 | tee test.log | grep -E "error:|warning: unre|Test Case.*(passed|failed)|Executed|\*\* TEST" || true
+          grep -q "\*\* TEST SUCCEEDED \*\*" test.log
+
+      - name: Build test IPA (unsigned, Google test ads)
+        run: |
+          set -o pipefail
+          xcodebuild build -project GentleFit.xcodeproj -scheme GentleFit -configuration Debug \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tail -5
+          mkdir -p Payload
+          cp -R build/Build/Products/Debug-iphoneos/GentleFit.app Payload/
+          zip -qry GentleFit-unsigned.ipa Payload
+          ls -lh GentleFit-unsigned.ipa
+
+      - name: Build Release configuration (live ad units) to verify it compiles
+        run: |
+          set -o pipefail
+          xcodebuild build -project GentleFit.xcodeproj -scheme GentleFit -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build-release \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tail -5
+
+      - name: Publish IPA to the "iOS test build" release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-test-build --yes --cleanup-tag || true
+          gh release create ios-test-build GentleFit-unsigned.ipa \
+            --title "iOS test build" --prerelease \
+            --notes "Unsigned debug IPA from ${GITHUB_SHA::7} (uses Google's test ads). Sideload with Sideloadly/AltStore, or use the TestFlight workflow. See docs/INSTALL_ON_IPHONE.md."
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-logs
+          path: |
+            test.log
+            TestResults.xcresult
+          if-no-files-found: ignore

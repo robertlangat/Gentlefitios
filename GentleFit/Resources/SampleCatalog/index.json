@@ -1,0 +1,60 @@
+{
+  "format": "gentlefit-catalog/1",
+  "catalogVersion": "sample-2026-11-27",
+  "generatedAt": "2026-11-27T00:00:00Z",
+  "totalCount": 252,
+  "pageSize": 12,
+  "categories": [
+    {
+      "id": "flowers",
+      "name": "Flowers",
+      "count": 36,
+      "pageCount": 3,
+      "pagePath": "pages/flowers-{page}.json"
+    },
+    {
+      "id": "nature",
+      "name": "Nature",
+      "count": 36,
+      "pageCount": 3,
+      "pagePath": "pages/nature-{page}.json"
+    },
+    {
+      "id": "animals",
+      "name": "Animals",
+      "count": 36,
+      "pageCount": 3,
+      "pagePath": "pages/animals-{page}.json"
+    },
+    {
+      "id": "art",
+      "name": "Art",
+      "count": 36,
+      "pageCount": 3,
+      "pagePath": "pages/art-{page}.json"
+    },
+    {
+      "id": "landmarks",
+      "name": "Landmarks",
+      "count": 36,
+      "pageCount": 3,
+      "pagePath": "pages/landmarks-{page}.json"
+    },
+    {
+      "id": "colors",
+      "name": "Colors",
+      "count": 36,
+      "pageCount": 3,
+      "pagePath": "pages/colors-{page}.json"
+    },
+    {
+      "id": "challenging",
+      "name": "Challenging Images",
+      "count": 36,
+      "pageCount": 3,
+      "pagePath": "pages/challenging-{page}.json"
+    }
+  ],
+  "daily": "daily.json",
+  "note": "Sample catalog bundled with the app. Images use gen:// URLs that the app draws on-device."
+}
