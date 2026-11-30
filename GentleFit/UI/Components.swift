@@ -85,7 +85,11 @@ struct InfoBanner: View {
 struct CoinBadge: View {
     let balance: Int
     var body: some View {
-        Label("\(balance)", systemImage: "circle.hexagongrid.circle.fill")
+        // HStack rather than Label: toolbars collapse Labels to icon-only.
+        HStack(spacing: 6) {
+            Image(systemName: "star.circle.fill").foregroundStyle(Theme.terracotta)
+            Text("\(balance)").monospacedDigit()
+        }
             .font(.headline)
             .padding(.horizontal, 14).padding(.vertical, 8)
             .background(Capsule().fill(Theme.terracotta.opacity(0.16)))
