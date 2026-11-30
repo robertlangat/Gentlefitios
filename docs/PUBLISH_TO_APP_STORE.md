@@ -20,7 +20,7 @@ App Store Connect → **Apps** → **+** → **New App**:
 - SKU: `gentlefit-jigsaw-ios`
 
 ## 4. Connect GitHub to your Apple account (once)
-1. App Store Connect → **Users and Access** → **Integrations** → **App Store Connect API** → **+**. Name it "GitHub", choose the **App Manager** role, and download the `.p8` key. You can only download it once. Note the **Key ID** and **Issuer ID**.
+1. App Store Connect → **Users and Access** → **Integrations** → **App Store Connect API** → **+**. Name it "GitHub", choose the **Admin** role (needed so GitHub can create the signing certificate automatically), and download the `.p8` key. You can only download it once. Note the **Key ID** and **Issuer ID**.
 2. Find your **Team ID** at developer.apple.com → Account → Membership details.
 3. In GitHub, go to **Gentlefitios** → Settings → Secrets and variables → Actions, and add four secrets:
    - `APPLE_TEAM_ID`

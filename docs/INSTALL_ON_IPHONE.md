@@ -7,7 +7,7 @@ Apple only lets apps run on an iPhone once they're **signed** with an Apple acco
 You need a paid **Apple Developer Program** membership ($99/year, https://developer.apple.com/programs/).
 
 1. **Create the app record.** In https://appstoreconnect.apple.com go to Apps → **+** → New App. Choose platform iOS, name *GentleFit Jigsaw*, and bundle ID `com.gentlefit.jigsaw`. If that bundle ID isn't listed, first register it under Certificates, IDs & Profiles → Identifiers.
-2. **Create an API key.** Go to Users and Access → Integrations → App Store Connect API → **+**, choose role *App Manager*, and download the `.p8` file. You can only download it once. Note its **Key ID** and the **Issuer ID** shown above the list.
+2. **Create an API key.** Go to Users and Access → Integrations → App Store Connect API → **+**, choose the *Admin* role (needed so GitHub can create signing certificates for you), and download the `.p8` file. You can only download it once. Note its **Key ID** and the **Issuer ID** shown above the list.
 3. **Find your Team ID.** It's at https://developer.apple.com/account under Membership details.
 4. **Add four secrets** in GitHub: Gentlefitios → Settings → Secrets and variables → Actions → *New repository secret*.
    - `APPLE_TEAM_ID`: your Team ID
