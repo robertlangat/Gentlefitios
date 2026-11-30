@@ -37,11 +37,22 @@ final class EngineTests: XCTestCase {
     func testSharedEdgesMatchExactly() {
         let layout = PuzzleLayout(rows: 6, cols: 6, seed: 99)
         let a = layout.id(row: 2, col: 2), b = layout.id(row: 2, col: 3)
-        func key(_ x: Float, _ y: Float) -> String { "\(Int((x * 1e4).rounded())),\(Int((y * 1e4).rounded()))" }
-        let right = Set(layout.outline(a).compactMap { $0.endPoint }.map { ($0.0 + 2, $0.1 + 2) }
-            .filter { abs($0.0 - 3) < 0.31 && $0.1 >= 2 && $0.1 <= 3 }.map { key($0.0, $0.1) })
-        let left = Set(layout.outline(b).compactMap { $0.endPoint }.map { ($0.0 + 3, $0.1 + 2) }
-            .filter { abs($0.0 - 3) < 0.31 && $0.1 >= 2 && $0.1 <= 3 }.map { key($0.0, $0.1) })
+        func edgeKeys(_ id: Int, dx: Float, dy: Float) -> Set<String> {
+            var keys = Set<String>()
+            for op in layout.outline(id) {
+                guard let p = op.endPoint else { continue }
+                let x: Float = p.0 + dx
+                let y: Float = p.1 + dy
+                if abs(x - 3) < 0.31 && y >= 2 && y <= 3 {
+                    let kx = Int((x * 10_000).rounded())
+                    let ky = Int((y * 10_000).rounded())
+                    keys.insert("\(kx),\(ky)")
+                }
+            }
+            return keys
+        }
+        let right = edgeKeys(a, dx: 2, dy: 2)
+        let left = edgeKeys(b, dx: 3, dy: 2)
         XCTAssertEqual(right, left)
     }
 
