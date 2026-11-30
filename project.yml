@@ -40,6 +40,7 @@ targets:
     dependencies:
       - package: GoogleMobileAds
       - package: UserMessagingPlatform
+        product: GoogleUserMessagingPlatform
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gentlefit.jigsaw
