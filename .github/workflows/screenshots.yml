@@ -71,6 +71,10 @@ jobs:
                   s = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
                   t = (s.height - h) // 2
                   s.crop((0, t, w, t + h)).save(f.replace("iphone-6.9", "iphone-6.5"))
+                  w, h = 1206, 2622
+                  s = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+                  l = (s.width - w) // 2
+                  s.crop((l, 0, l + w, h)).save(f.replace("iphone-6.9", "iphone-6.3"))
           PY
           ls -l shots
           (cd shots && zip -q ../app-store-screenshots.zip *.png)

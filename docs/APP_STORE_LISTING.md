@@ -77,6 +77,7 @@ Choose "Manually release this version" for the first launch, so you control the 
 
 ## Screenshots
 Run GitHub → Actions → **App Store screenshots**. Download them from the `app-store-screenshots` release and upload:
+- **iPhone 6.1"/6.3" Display:** `iphone-6.3` (1206 × 2622)
 - **iPhone 6.9" Display:** the `iphone-6.9-*.png` files (1320 × 2868)
 - **iPad 13" Display:** the `ipad-13-*.png` files (2064 × 2752)
 
