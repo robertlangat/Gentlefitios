@@ -58,6 +58,20 @@ jobs:
             done
             xcrun simctl shutdown "$UDID" || true
           done
+          # App Store rejects alpha channels: flatten to RGB. Also make the 6.5" set (1284x2778).
+          python3 -m pip install --quiet pillow || true
+          python3 - <<'PY'
+          from PIL import Image
+          import glob
+          for f in glob.glob("shots/*.png"):
+              im = Image.open(f).convert("RGB")
+              im.save(f)
+              if "iphone-6.9" in f:
+                  w, h = 1284, 2778
+                  s = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
+                  t = (s.height - h) // 2
+                  s.crop((0, t, w, t + h)).save(f.replace("iphone-6.9", "iphone-6.5"))
+          PY
           ls -l shots
           (cd shots && zip -q ../app-store-screenshots.zip *.png)
       - name: Publish
