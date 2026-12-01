@@ -1,0 +1,27 @@
+name: Invite TestFlight tester
+
+# Actions -> Invite TestFlight tester -> Run workflow, enter the tester's Apple ID email.
+# Run once to send the team invitation; run again after they accept to add them to TestFlight.
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: "Tester's Apple ID email"
+        required: true
+
+jobs:
+  invite:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Hide the email in logs
+        run: echo "::add-mask::${{ inputs.email }}"
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pyjwt cryptography requests
+      - name: Invite
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_P8_BASE64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          TESTER_EMAIL: ${{ inputs.email }}
+        run: python3 tools/asc_invite_tester.py
