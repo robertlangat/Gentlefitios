@@ -2,7 +2,8 @@ name: TestFlight
 
 # Manual: Actions → TestFlight → Run workflow.
 # Needs these repository secrets (see docs/INSTALL_ON_IPHONE.md):
-#   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8_BASE64
+#   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, and the key as either
+#   ASC_KEY_P8 (the .p8 file's text pasted as-is) or ASC_KEY_P8_BASE64
 on:
   workflow_dispatch:
 
@@ -16,10 +17,18 @@ jobs:
       - name: Check secrets
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
-          KEY: ${{ secrets.ASC_KEY_P8_BASE64 }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_RAW: ${{ secrets.ASC_KEY_P8 }}
+          KEY_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}
         run: |
-          if [ -z "$TEAM" ] || [ -z "$KEY" ]; then
-            echo "::error::Add APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID and ASC_KEY_P8_BASE64 repository secrets first."
+          missing=""
+          [ -z "$TEAM" ] && missing="$missing APPLE_TEAM_ID"
+          [ -z "$KEY_ID" ] && missing="$missing ASC_KEY_ID"
+          [ -z "$ISSUER" ] && missing="$missing ASC_ISSUER_ID"
+          [ -z "$KEY_RAW" ] && [ -z "$KEY_B64" ] && missing="$missing ASC_KEY_P8"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository secrets:$missing (Settings > Secrets and variables > Actions > Repository secrets)"
             exit 1
           fi
 
@@ -30,8 +39,12 @@ jobs:
 
       - name: Write App Store Connect key
         env:
-          KEY: ${{ secrets.ASC_KEY_P8_BASE64 }}
-        run: echo "$KEY" | base64 --decode > "$RUNNER_TEMP/asc_key.p8"
+          KEY_RAW: ${{ secrets.ASC_KEY_P8 }}
+          KEY_B64: ${{ secrets.ASC_KEY_P8_BASE64 }}
+        run: |
+          if [ -n "$KEY_RAW" ]; then printf '%s\n' "$KEY_RAW" > "$RUNNER_TEMP/asc_key.p8"
+          else echo "$KEY_B64" | base64 --decode > "$RUNNER_TEMP/asc_key.p8"; fi
+          grep -q "BEGIN PRIVATE KEY" "$RUNNER_TEMP/asc_key.p8" || { echo "::error::The key secret doesn't look like a .p8 file (it should start with -----BEGIN PRIVATE KEY-----)"; exit 1; }
 
       - name: Archive (Release, live ad units, automatic signing)
         env:
